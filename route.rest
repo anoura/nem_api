@@ -1,0 +1,83 @@
+GET http://localhost:8080/users
+
+###
+
+POST http://localhost:8080/users
+Content-Type: application/json
+
+{
+    "name": "John Doe",
+    "email": "john.doe@email.com",
+    "age": 30
+}
+
+### Change the :id of the user to test the PATCH request
+
+PATCH http://localhost:8080/users/{:id}
+Content-Type: application/json
+
+{
+    "name": "John Deer"
+}
+
+### Change the :id of the user to test the DELETE request
+
+DELETE http://localhost:8080/users/{:id}
+
+### Bulk create 10 users with ages 16-45
+
+POST http://localhost:8080/users
+Content-Type: application/json
+
+[
+    {
+        "name": "Hulk Hogan",
+        "email": "hulk.hogan@wwe.com",
+        "age": 69
+    },
+    {
+        "name": "Sarah Chen",
+        "email": "sarah.chen@email.com",
+        "age": 19
+    },
+    {
+        "name": "Michael Rodriguez",
+        "email": "michael.r@email.com",
+        "age": 23
+    },
+    {
+        "name": "Emma Thompson",
+        "email": "emma.t@email.com",
+        "age": 27
+    },
+    {
+        "name": "David Kim",
+        "email": "david.kim@email.com",
+        "age": 31
+    },
+    {
+        "name": "Lisa Patel",
+        "email": "lisa.p@email.com",
+        "age": 34
+    },
+    {
+        "name": "James Wilson",
+        "email": "james.w@email.com",
+        "age": 38
+    },
+    {
+        "name": "Maria Garcia",
+        "email": "maria.g@email.com",
+        "age": 41
+    },
+    {
+        "name": "Robert Taylor",
+        "email": "robert.t@email.com",
+        "age": 43
+    },
+    {
+        "name": "Jennifer Lee",
+        "email": "jennifer.l@email.com",
+        "age": 45
+    }
+]
