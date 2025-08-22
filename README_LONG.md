@@ -68,6 +68,24 @@ The server will start on port 8080. You should see:
 #### Get All Users
 - `GET /users`
 - Returns an array of all users
+- Supports filtering and sorting via query parameters:
+  - `minAge`: Minimum age filter (e.g., ?minAge=21)
+  - `maxAge`: Maximum age filter (e.g., ?maxAge=65)
+  - `sortBy`: Sort by field (name, email, age, createdAt)
+  - `order`: Sort order (asc, desc)
+  - `limit`: Maximum number of results
+
+Examples:
+```bash
+# Get users over 21
+GET /users?minAge=21
+
+# Get users between 20-30, sorted by age
+GET /users?minAge=20&maxAge=30&sortBy=age&order=desc
+
+# Get top 5 oldest users
+GET /users?sortBy=age&order=desc&limit=5
+```
 
 #### Get Single User
 - `GET /users/:id`
@@ -173,6 +191,15 @@ The API returns appropriate HTTP status codes:
 - 200: Success
 - 201: Resource created
 - 400: Bad request (validation errors)
+  ```json
+  {
+    "message": "Invalid query parameters",
+    "errors": [
+      "minAge must be a number",
+      "maxAge must be greater than minAge"
+    ]
+  }
+  ```
 - 404: Resource not found
 - 500: Server error
 
@@ -206,8 +233,31 @@ The DATABASE_URL follows this format: `mongodb://hostname:port/database_name`
 - `database_name`: 'demo' in the example above. This should be changed to match your desired database name. MongoDB will create this database automatically if it doesn't exist.
 
 For example, if you want to name your database "myapp", your DATABASE_URL would be:
+```DATABASE_URL=mongodb://localhost:27017/myapp
 ```
-DATABASE_URL=mongodb://localhost:27017/myapp
-```
-
 Note: Do not include collection names in the DATABASE_URL. Collections (like 'users' in this API) are handled at the application level.
+
+## Testing with REST Client Extension
+
+The project includes a `route.rest` file that works with the [REST Client VS Code extension](https://open-vsx.org/extension/humao/rest-client). This provides a convenient way to test API endpoints directly from your editor:
+
+1. Install the "REST Client" extension
+2. Open `route.rest`
+3. Click "Send Request" above any request definition
+4. View response in the split panel
+
+Example from route.rest:
+```http
+### Get users between 20-30, sorted by age
+GET http://localhost:8080/users?minAge=20&maxAge=30&sortBy=age&order=desc
+
+### Create a new user
+POST http://localhost:8080/users
+Content-Type: application/json
+
+{
+    "name": "John Doe",
+    "email": "john@example.com",
+    "age": 30
+}
+```

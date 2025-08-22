@@ -1,4 +1,30 @@
+### Get all users
 GET http://localhost:8080/users
+
+### Get users over 21
+GET http://localhost:8080/users?minAge=21
+
+### Get users between 20 and 30, sorted by age descending
+GET http://localhost:8080/users?minAge=20&maxAge=30&sortBy=age&order=desc
+
+### Get top 5 oldest users
+GET http://localhost:8080/users?sortBy=age&order=desc&limit=5
+
+### Test validation errors
+### Invalid age (not a number)
+GET http://localhost:8080/users?minAge=abc
+
+### Invalid range (maxAge < minAge)
+GET http://localhost:8080/users?minAge=30&maxAge=20
+
+### Invalid sort field
+GET http://localhost:8080/users?sortBy=invalid
+
+### Invalid order
+GET http://localhost:8080/users?sortBy=age&order=invalid
+
+### Invalid limit
+GET http://localhost:8080/users?limit=-5
 
 ###
 

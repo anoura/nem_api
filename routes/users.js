@@ -25,12 +25,90 @@ const userSchema = new mongoose.Schema({
 
 const User = mongoose.model('User', userSchema, 'users') // Explicitly set collection name
 
-// Getting all users
+// Getting users with optional filters
 router.get('/', async (req, res) => {
     try {
-        console.log('GET /users request received')
-        const users = await User.find()
-        res.json(users)
+        console.log('GET /users request received with query:', req.query)
+        
+        // Validate age parameters
+        const errors = []
+        const query = {}
+        
+        if (req.query.minAge) {
+            const minAge = parseInt(req.query.minAge)
+            if (isNaN(minAge)) {
+                errors.push('minAge must be a number')
+            } else if (minAge < 0) {
+                errors.push('minAge cannot be negative')
+            } else {
+                query.age = { ...query.age, $gte: minAge }
+            }
+        }
+
+        if (req.query.maxAge) {
+            const maxAge = parseInt(req.query.maxAge)
+            if (isNaN(maxAge)) {
+                errors.push('maxAge must be a number')
+            } else if (maxAge < 0) {
+                errors.push('maxAge cannot be negative')
+            } else if (req.query.minAge && maxAge < parseInt(req.query.minAge)) {
+                errors.push('maxAge must be greater than minAge')
+            } else {
+                query.age = { ...query.age, $lte: maxAge }
+            }
+        }
+
+        // Validate sort parameters
+        const sortOptions = {}
+        if (req.query.sortBy) {
+            // Check if the field exists in our schema
+            const validFields = ['name', 'email', 'age', 'createdAt']
+            if (!validFields.includes(req.query.sortBy)) {
+                errors.push(`sortBy must be one of: ${validFields.join(', ')}`)
+            } else {
+                const order = req.query.order || 'asc'
+                if (order !== 'asc' && order !== 'desc') {
+                    errors.push('order must be either "asc" or "desc"')
+                } else {
+                    sortOptions[req.query.sortBy] = order === 'desc' ? -1 : 1
+                }
+            }
+        }
+
+        // Validate limit
+        let limit = 0
+        if (req.query.limit) {
+            limit = parseInt(req.query.limit)
+            if (isNaN(limit)) {
+                errors.push('limit must be a number')
+            } else if (limit < 0) {
+                errors.push('limit cannot be negative')
+            }
+        }
+
+        // If there are validation errors, return them
+        if (errors.length > 0) {
+            return res.status(400).json({
+                message: 'Invalid query parameters',
+                errors: errors
+            })
+        }
+
+        // Execute query
+        const users = await User.find(query)
+                              .sort(sortOptions)
+                              .limit(limit)
+
+        // Return results with count
+        res.json({
+            count: users.length,
+            users: users,
+            filters: {
+                query: query,
+                sort: sortOptions,
+                limit: limit || 'no limit'
+            }
+        })
     } catch (err) {
         console.error('Error getting users:', err)
         res.status(500).json({ message: err.message })
